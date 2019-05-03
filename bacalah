@@ -1,4 +1,5 @@
 INSTALASI :
+
 1. pkg update
 2. pkg upgrade
 3. pkg install git
@@ -17,7 +18,6 @@ INSTALASI :
 16. pkg install tree
 17. pkg install python pip install neovim pkg install neovim (nvim filemu.html)
 18. 
-
 
 
 
@@ -152,6 +152,10 @@ $ git clone https://github.com/TUANB4DUT/TOOLSINSTALLERv3
 $ cd TOOLSINSTALLERv3
 $ chmod +x TUANB4DUT.sh
 $ sh TUANB4DUT.sh
+
+20. EagleEye : git clone https://github.com/ThoughtfulDev/EagleEye
+
+21. 
 
 
 
