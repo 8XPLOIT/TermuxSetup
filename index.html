@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8XPLOIT — TermuxSetup</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #141418;
+      --border: #26262c;
+      --text: #f2f2f5;
+      --muted: #9e9ea8;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --radius: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 28px 16px 64px;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+
+    .repo-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .summary-list {
+      color: var(--muted);
+      font-size: 14px;
+      padding-left: 18px;
+      margin-bottom: 16px;
+    }
+
+    .summary-list li {
+      margin-bottom: 4px;
+    }
+
+    .command-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+      margin-bottom: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button, .btn-link {
+      appearance: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 16px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .status-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    pre.script-viewer {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      max-height: 320px;
+      overflow: auto;
+      white-space: pre;
+      margin-top: 12px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .search-input:focus {
+      outline: 1px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tool-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .tool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .tool-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    pre.tool-cmd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 24px 12px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .ref-table th, .ref-table td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .ref-table th {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .ref-table code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="repo-id">8XPLOIT / TermuxSetup</div>
+      <h1>Instalasi Otomatis Penuh Termux</h1>
+      <p class="subtitle">Salin 1 perintah di bawah dan tempel di Termux. Seluruh paket, tema, dan konfigurasi berjalan otomatis tanpa jeda.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="setup-heading">
+      <h2 id="setup-heading" class="section-title">1. Jalankan Semua Otomatis</h2>
+      <ul class="summary-list">
+        <li>Repositori penuh (<code>root-repo</code>, <code>x11-repo</code>) + 40 paket utilitas, compiler, dan jaringan.</li>
+        <li>Tombol ekstra keyboard Termux, Oh My Zsh (<code>agnoster</code>), plugin autosuggestions, dan Welcome Screen 8XPLOIT.</li>
+        <li>Izin penyimpanan <code>/sdcard</code> dan pintasan 1-tap <code>~/.shortcuts/TermuxSetup.sh</code>.</li>
+      </ul>
+
+      <div id="cmdBox" class="command-box">curl -fsSL https://raw.githubusercontent.com/8XPLOIT/TermuxSetup/main/install.sh | bash</div>
+
+      <div class="actions">
+        <button id="copyMainBtn" type="button" class="btn-primary">Salin Perintah</button>
+        <a href="intent://com.termux/#Intent;scheme=android-app;package=com.termux;end" class="btn-secondary btn-link">Buka Termux</a>
+        <button id="inspectBtn" type="button" class="btn-secondary">Lihat Isi Skrip</button>
+      </div>
+      <p id="statusMsg" class="status-text" role="status" aria-live="polite"></p>
+      <pre id="scriptOutput" class="script-viewer hidden"></pre>
+    </section>
+
+    <section class="panel" aria-labelledby="tools-heading">
+      <h2 id="tools-heading" class="section-title">2. Daftar 20 Tools & Skrip</h2>
+      <input type="search" id="toolSearch" class="search-input" placeholder="Cari nama tool (misal: 8DDOS, REDHAWK, Lazymux, MetaSploit)..." aria-label="Cari nama tool" />
+      <div id="toolList" class="tool-list"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="basic-heading">
+      <h2 id="basic-heading" class="section-title">3. Perintah Dasar & Tips Termux</h2>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Perintah</th>
+            <th>Fungsi & Contoh</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>termux-setup-storage</code></td>
+            <td>Membuka izin akses folder penyimpanan internal <code>/sdcard</code></td>
+          </tr>
+          <tr>
+            <td><code>chmod +x &lt;file&gt;</code></td>
+            <td>Memberi izin eksekusi pada skrip (atau <code>chmod 777 python.py</code>)</td>
+          </tr>
+          <tr>
+            <td><code>cd</code> &amp; <code>ls</code></td>
+            <td>Berpindah folder (<code>cd /sdcard</code>) dan melihat isi direktori (<code>ls</code>)</td>
+          </tr>
+          <tr>
+            <td><code>cp -rf</code> &amp; <code>mv</code></td>
+            <td>Menyalin folder (<code>cp -rf folder1 folder2</code>) dan memindah/ganti nama file</td>
+          </tr>
+          <tr>
+            <td><code>rm -rf &lt;folder&gt;</code></td>
+            <td>Menghapus folder beserta seluruh isinya secara paksa</td>
+          </tr>
+          <tr>
+            <td><code>aria2c -i links.txt</code></td>
+            <td>Mengunduh daftar tautan secara paralel menggunakan <code>aria2</code></td>
+          </tr>
+          <tr>
+            <td><code>unrar x filemu.rar</code></td>
+            <td>Mengekstrak arsip <code>.rar</code> langsung di terminal</td>
+          </tr>
+          <tr>
+            <td><code>~/.termux/colors.sh</code></td>
+            <td>Mengganti skema warna latar Termux secara manual</td>
+          </tr>
+          <tr>
+            <td><code>~/.termux/fonts.sh</code></td>
+            <td>Mengganti jenis huruf terminal Termux secara manual</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const RAW_URL = "https://raw.githubusercontent.com/8XPLOIT/TermuxSetup/main/install.sh";
+    const cmdBox = document.getElementById("cmdBox");
+    const copyMainBtn = document.getElementById("copyMainBtn");
+    const inspectBtn = document.getElementById("inspectBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const scriptOutput = document.getElementById("scriptOutput");
+
+    copyMainBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cmdBox.textContent.trim());
+        copyMainBtn.textContent = "Perintah Tersalin";
+        statusMsg.textContent = "Perintah disalin. Buka Termux lalu tempel untuk menginstal semuanya otomatis.";
+        setTimeout(() => { copyMainBtn.textContent = "Salin Perintah"; }, 2500);
+      } catch (e) {
+        statusMsg.textContent = "Gagal menyalin otomatis. Blok teks perintah di atas secara manual.";
+      }
+    });
+
+    let scriptLoaded = false;
+    inspectBtn.addEventListener("click", async () => {
+      if (!scriptOutput.classList.contains("hidden")) {
+        scriptOutput.classList.add("hidden");
+        inspectBtn.textContent = "Lihat Isi Skrip";
+        return;
+      }
+
+      scriptOutput.classList.remove("hidden");
+      inspectBtn.textContent = "Sembunyikan Skrip";
+
+      if (scriptLoaded) return;
+      scriptOutput.textContent = "Memuat install.sh dari GitHub...";
+
+      try {
+        const res = await fetch(RAW_URL);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        if (!text.trim()) {
+          scriptOutput.textContent = "File install.sh masih kosong di repository.";
+          return;
+        }
+        scriptOutput.textContent = text;
+        scriptLoaded = true;
+      } catch (err) {
+        scriptOutput.textContent = "Gagal memuat skrip (" + err.message + "). Pastikan install.sh sudah diunggah ke cabang main.";
+      }
+    });
+
+    const TOOLS_DATA = [
+      { name: "1. 8DDOS", cmd: "git clone https://github.com/8XPLOIT/8ddos.git && cd 8ddos && gcc 8ddos.c -o 8ddos && ./8ddos www.victims.com 80" },
+      { name: "2. REDHAWK", cmd: "git clone https://github.com/Tuhinshubhra/RED_HAWK && cd RED_HAWK && php rhawk.php" },
+      { name: "3. Lazymux", cmd: "git clone https://github.com/Gameye98/Lazymux && cd Lazymux && python2 lazymux.py" },
+      { name: "4. Hacktronian", cmd: "git clone https://github.com/thehackingsage/hacktronian.git && cd hacktronian && python2 hacktronian.py" },
+      { name: "5. FSociety", cmd: "git clone https://github.com/Manisso/fsociety && cd fsociety && python2 fsociety.py" },
+      { name: "6. Prank", cmd: "git clone https://github.com/siputra12/prank && cd prank && php wa.php" },
+      { name: "7. Instabot", cmd: "git clone https://github.com/instagrambot/instabot" },
+      { name: "8. BAJINGANv6", cmd: "pip2 install termcolor lolcat && pkg install -y toilet git && git clone https://github.com/DarknessCyberTeam/BAJINGANv6 && cd BAJINGANv6 && sh BAJINGAN.sh" },
+      { name: "9. Weeman", cmd: "git clone https://github.com/evait-security/weeman.git && cd weeman && python2 weeman.py" },
+      { name: "10. Blazy", cmd: "pkg install -y git clang libxml2 && git clone https://github.com/UltimateHackers/Blazy.git && cd Blazy && pip2 install -r requirements.txt && python2 blazy.py" },
+      { name: "11. LiteSPAM", cmd: "git clone https://github.com/4L13199/LITESPAM && cd LITESPAM && chmod +x LITESPAM.sh && ./LITESPAM.sh" },
+      { name: "12. Mr.CAKIL", cmd: "git clone https://github.com/Mrcakil/mrcakil && cd mrcakil && chmod +x tools && ./tools" },
+      { name: "13. ToolX", cmd: "git clone https://github.com/Rajkumrdusad/Tool-X && cd Tool-X && chmod +x install.aex && sh install.aex" },
+      { name: "14. MetaSploit", cmd: "pkg install -y unstable-repo && pkg install -y metasploit" },
+      { name: "15. FBReport", cmd: "pkg install -y figlet git unzip && git clone https://github.com/IlayTamvan/Report && cd Report && unzip Report.zip && python2 Report.py" },
+      { name: "16. GPS Tracking (8gps)", cmd: "git clone https://github.com/8XPLOIT/8gps" },
+      { name: "17. GITtool", cmd: "git clone https://github.com/Ha3MrX/GitTool && cd GitTool && chmod +x gittool.sh && ./gittool.sh" },
+      { name: "18. Dorksploit", cmd: "git clone https://github.com/cipherhexx/dorksploit && cd dorksploit && chmod +x dorksploit && ./dorksploit" },
+      { name: "19. TU4NBADUT", cmd: "pkg install -y git php curl ruby figlet && gem install lolcat && git clone https://github.com/TUANB4DUT/TOOLSINSTALLERv3 && cd TOOLSINSTALLERv3 && chmod +x TUANB4DUT.sh && sh TUANB4DUT.sh" },
+      { name: "20. EagleEye", cmd: "git clone https://github.com/ThoughtfulDev/EagleEye" }
+    ];
+
+    const toolList = document.getElementById("toolList");
+    const toolSearch = document.getElementById("toolSearch");
+
+    function renderTools(filterText = "") {
+      const q = filterText.toLowerCase().trim();
+      const filtered = TOOLS_DATA.filter(item =>
+        item.name.toLowerCase().includes(q) || item.cmd.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        toolList.innerHTML = `<div class="empty-state">Tidak ada tool yang cocok dengan pencarian "${filterText}".</div>`;
+        return;
+      }
+
+      toolList.innerHTML = "";
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "tool-card";
+
+        const header = document.createElement("div");
+        header.className = "tool-header";
+
+        const title = document.createElement("span");
+        title.className = "tool-name";
+        title.textContent = item.name;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-secondary btn-small";
+        btn.textContent = "Salin";
+        btn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(item.cmd);
+          btn.textContent = "Tersalin";
+          setTimeout(() => { btn.textContent = "Salin"; }, 1800);
+        });
+
+        const pre = document.createElement("pre");
+        pre.className = "tool-cmd";
+        pre.textContent = item.cmd;
+
+        header.appendChild(title);
+        header.appendChild(btn);
+        card.appendChild(header);
+        card.appendChild(pre);
+        toolList.appendChild(card);
+      });
+    }
+
+    toolSearch.addEventListener("input", (e) => renderTools(e.target.value));
+    renderTools();
+  </script>
+</body>
+</html>
