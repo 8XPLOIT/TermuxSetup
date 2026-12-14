@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8XPLOIT: TermuxSetup Auto Installer</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #131317;
+      --surface-recessed: #1b1b21;
+      --border-subtle: #2c2c35;
+      --border-control: #6b6b7b;
+      --text-primary: #f4f4f6;
+      --text-muted: #b0b0bc;
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-active: #991b1b;
+      --focus-ring: #f87171;
+      --radius: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      min-height: 100dvh;
+    }
+
+    /* Base layer interaction affordances (R-32, R-39) */
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    input:not(:disabled),
+    label[for] {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* Header & Navigation */
+    .site-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .repo-path {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    h1 {
+      font-size: clamp(1.375rem, 2.2vw + 1rem, 1.875rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      max-width: 64ch;
+    }
+
+    .primary-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      background: var(--surface);
+    }
+
+    .nav-link:hover {
+      border-color: var(--text-primary);
+      background: var(--surface-recessed);
+    }
+
+    /* Top Setup Workspace: Phone stack -> Tablet stack -> Desktop asymmetric split */
+    .setup-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .panel-primary {
+      border-color: var(--border-control);
+    }
+
+    h2 {
+      font-size: clamp(1.125rem, 1.2vw + 0.85rem, 1.3125rem);
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .panel-desc {
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      margin-bottom: 14px;
+    }
+
+    .scope-list {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      padding-left: 18px;
+      margin-bottom: 16px;
+    }
+
+    .scope-list li {
+      margin-bottom: 6px;
+    }
+
+    .scope-list code,
+    .panel-desc code,
+    .ref-table code {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--text-primary);
+      background: var(--surface-recessed);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .command-block {
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--text-primary);
+      overflow-x: auto;
+      white-space: nowrap;
+      margin-bottom: 14px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      background: var(--accent-active);
+    }
+
+    .btn-secondary {
+      background: var(--surface-recessed);
+      border-color: var(--border-control);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-primary);
+    }
+
+    .btn-secondary:active {
+      background: var(--bg);
+    }
+
+    .live-status {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      min-height: 22px;
+    }
+
+    .script-box {
+      background: var(--bg);
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+      max-height: 300px;
+      overflow: auto;
+      white-space: pre;
+      margin-top: 12px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Tools Directory */
+    .section-block {
+      margin-bottom: 32px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .result-meta {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .search-field {
+      margin-bottom: 16px;
+    }
+
+    .search-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .tool-item {
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tool-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tool-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .tool-code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 10px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .empty-box {
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .empty-box p {
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Reference Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .ref-table th,
+    .ref-table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    .ref-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 20px;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .site-footer a {
+      color: var(--text-primary);
+      text-decoration: underline;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Breakpoint 1: Tablet & Small Laptop (content reflows to 2-column grid) */
+    @media (min-width: 640px) {
+      .container {
+        padding: 28px 24px 64px;
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      .action-group {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .tool-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .section-header {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+    }
+
+    /* Breakpoint 2: Desktop (top setup splits into primary installer + widget card) */
+    @media (min-width: 960px) {
+      .setup-workspace {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        align-items: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <div class="container">
+    <header class="site-header">
+      <div class="header-top">
+        <div class="repo-path">8XPLOIT / TermuxSetup</div>
+        <h1>Instalasi Otomatis dan Kamus Perintah Termux</h1>
+        <p class="lead">Salin satu perintah di bawah lalu tempel di Termux Android untuk memasang paket dasar, utilitas jaringan, tema Oh My Zsh, dan izin penyimpanan secara otomatis.</p>
+      </div>
+      <nav class="primary-nav" aria-label="Navigasi bagian halaman">
+        <a href="#instalasi" class="nav-link">Instalasi 1 Baris</a>
+        <a href="#tools" class="nav-link">Daftar 20 Tools</a>
+        <a href="#perintah-dasar" class="nav-link">Perintah Dasar</a>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <section id="instalasi" class="setup-workspace" aria-labelledby="install-heading">
+        <article class="panel panel-primary">
+          <h2 id="install-heading">1. Perintah Instalasi Otomatis</h2>
+          <p class="panel-desc">Menjalankan pembaruan repositori (<code>root-repo</code>, <code>x11-repo</code>), 40 paket utilitas dan compiler, tombol ekstra keyboard, Oh My Zsh tema <code>agnoster</code>, serta tampilan awal 8XPLOIT tanpa jeda konfirmasi.</p>
+
+          <div id="mainCommand" class="command-block" tabindex="0" aria-label="Perintah instalasi Termux">curl -fsSL https://raw.githubusercontent.com/8XPLOIT/TermuxSetup/main/install.sh | bash</div>
+
+          <div class="action-group">
+            <button id="copyMainBtn" type="button" class="btn btn-primary">Salin Perintah Instalasi</button>
+            <a href="intent://com.termux/#Intent;scheme=android-app;package=com.termux;end" class="btn btn-secondary">Buka Aplikasi Termux</a>
+            <button id="toggleScriptBtn" type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="scriptBox">Lihat Isi install.sh</button>
+          </div>
+
+          <p id="mainStatus" class="live-status" role="status" aria-live="polite"></p>
+          <pre id="scriptBox" class="script-box hidden"></pre>
+        </article>
+
+        <aside class="panel" aria-labelledby="widget-heading">
+          <h2 id="widget-heading">Pintasan 1 Ketuk Layar Utama</h2>
+          <p class="panel-desc">Setelah instalasi pertama selesai, skrip membuat file <code>~/.shortcuts/TermuxSetup.sh</code>. Gunakan <strong>Termux:Widget</strong> di layar utama Android untuk menjalankan ulang atau memperbarui paket dalam satu ketukan.</p>
+          <ul class="scope-list">
+            <li>Pasang aplikasi pendamping <strong>Termux:Widget</strong>.</li>
+            <li>Tambahkan widget Termux ke layar utama ponsel.</li>
+            <li>Ketuk item <code>TermuxSetup.sh</code> untuk eksekusi langsung.</li>
+          </ul>
+          <div id="widgetCommand" class="command-block" tabindex="0" aria-label="Lokasi file pintasan Termux Widget">~/.shortcuts/TermuxSetup.sh</div>
+          <button id="copyWidgetBtn" type="button" class="btn btn-secondary">Salin Jalur Pintasan</button>
+          <p id="widgetStatus" class="live-status" role="status" aria-live="polite"></p>
+        </aside>
+      </section>
+
+      <section id="tools" class="panel section-block" aria-labelledby="tools-heading">
+        <div class="section-header">
+          <h2 id="tools-heading">2. Koleksi 20 Tools Repository</h2>
+          <p id="toolCount" class="result-meta" aria-live="polite">Menampilkan 20 dari 20 tools</p>
+        </div>
+
+        <div class="search-field">
+          <label for="toolSearch" class="search-label">Cari berdasarkan nama tool atau perintah</label>
+          <input type="search" id="toolSearch" class="search-input" placeholder="Contoh: 8DDOS, REDHAWK, Lazymux, MetaSploit, git clone" />
+        </div>
+
+        <div id="toolGrid" class="tool-grid"></div>
+      </section>
+
+      <section id="perintah-dasar" class="panel section-block" aria-labelledby="ref-heading">
+        <h2 id="ref-heading">3. Kamus Perintah Dasar dan Kustomisasi</h2>
+        <div class="table-wrap">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th scope="col">Perintah</th>
+                <th scope="col">Kegunaan dan Contoh</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>termux-setup-storage</code></td>
+                <td>Membuka izin akses penyimpanan internal agar folder <code>/sdcard</code> dapat dibaca.</td>
+              </tr>
+              <tr>
+                <td><code>chmod +x &lt;file&gt;</code></td>
+                <td>Memberi izin eksekusi pada skrip sebelum dijalankan (atau <code>chmod 777 python.py</code>).</td>
+              </tr>
+              <tr>
+                <td><code>cd</code> dan <code>ls</code></td>
+                <td>Berpindah direktori (<code>cd /sdcard</code>) dan menampilkan daftar isi folder (<code>ls</code>).</td>
+              </tr>
+              <tr>
+                <td><code>cp -rf</code> dan <code>mv</code></td>
+                <td>Menyalin seluruh folder (<code>cp -rf folder1 folder2</code>) serta memindah atau mengganti nama file.</td>
+              </tr>
+              <tr>
+                <td><code>rm -rf &lt;folder&gt;</code></td>
+                <td>Menghapus folder beserta seluruh file di dalamnya secara permanen.</td>
+              </tr>
+              <tr>
+                <td><code>aria2c -i links.txt</code></td>
+                <td>Mengunduh daftar tautan secara paralel memakai utilitas <code>aria2</code>.</td>
+              </tr>
+              <tr>
+                <td><code>unrar x filemu.rar</code></td>
+                <td>Mengekstrak arsip <code>.rar</code> langsung dari terminal Termux.</td>
+              </tr>
+              <tr>
+                <td><code>~/.termux/colors.sh</code></td>
+                <td>Mengubah skema warna latar belakang terminal Termux secara manual.</td>
+              </tr>
+              <tr>
+                <td><code>~/.termux/fonts.sh</code></td>
+                <td>Mengganti jenis huruf terminal Termux secara manual.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>8XPLOIT TermuxSetup</span>
+      <a href="https://github.com/8XPLOIT/TermuxSetup" target="_blank" rel="noopener noreferrer">Buka Repository GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    const RAW_SCRIPT_URL = "https://raw.githubusercontent.com/8XPLOIT/TermuxSetup/main/install.sh";
+
+    const mainCommandEl = document.getElementById("mainCommand");
+    const copyMainBtn = document.getElementById("copyMainBtn");
+    const mainStatus = document.getElementById("mainStatus");
+
+    const widgetCommandEl = document.getElementById("widgetCommand");
+    const copyWidgetBtn = document.getElementById("copyWidgetBtn");
+    const widgetStatus = document.getElementById("widgetStatus");
+
+    const toggleScriptBtn = document.getElementById("toggleScriptBtn");
+    const scriptBox = document.getElementById("scriptBox");
+
+    async function copyToClipboard(text, buttonEl, statusEl, defaultLabel, successMessage) {
+      try {
+        await navigator.clipboard.writeText(text);
+        buttonEl.textContent = "Tersalin";
+        statusEl.textContent = successMessage;
+        setTimeout(() => {
+          buttonEl.textContent = defaultLabel;
+        }, 2500);
+      } catch (err) {
+        statusEl.textContent = "Gagal menyalin otomatis. Pilih teks perintah di atas lalu salin manual.";
+      }
+    }
+
+    copyMainBtn.addEventListener("click", () => {
+      copyToClipboard(
+        mainCommandEl.textContent.trim(),
+        copyMainBtn,
+        mainStatus,
+        "Salin Perintah Instalasi",
+        "Perintah instalasi tersalin. Buka Termux dan tempel untuk menjalankan."
+      );
+    });
+
+    copyWidgetBtn.addEventListener("click", () => {
+      copyToClipboard(
+        widgetCommandEl.textContent.trim(),
+        copyWidgetBtn,
+        widgetStatus,
+        "Salin Jalur Pintasan",
+        "Jalur pintasan ~/.shortcuts/TermuxSetup.sh berhasil disalin."
+      );
+    });
+
+    let scriptFetched = false;
+    async function loadScriptContent() {
+      scriptBox.textContent = "Memuat isi install.sh dari GitHub...";
+      try {
+        const response = await fetch(RAW_SCRIPT_URL);
+        if (!response.ok) {
+          throw new Error("Status HTTP " + response.status);
+        }
+        const content = await response.text();
+        if (!content.trim()) {
+          scriptBox.textContent = "Status kosong: file install.sh belum berisi kode di cabang main.";
+          return;
+        }
+        scriptBox.textContent = content;
+        scriptFetched = true;
+      } catch (error) {
+        scriptBox.textContent = "Gagal memuat install.sh (" + error.message + "). Pastikan file sudah diunggah ke repository 8XPLOIT/TermuxSetup cabang main.";
+      }
+    }
+
+    toggleScriptBtn.addEventListener("click", () => {
+      const isHidden = scriptBox.classList.contains("hidden");
+      if (isHidden) {
+        scriptBox.classList.remove("hidden");
+        toggleScriptBtn.setAttribute("aria-expanded", "true");
+        toggleScriptBtn.textContent = "Sembunyikan install.sh";
+        if (!scriptFetched) {
+          loadScriptContent();
+        }
+      } else {
+        scriptBox.classList.add("hidden");
+        toggleScriptBtn.setAttribute("aria-expanded", "false");
+        toggleScriptBtn.textContent = "Lihat Isi install.sh";
+      }
+    });
+
+    const TOOLS_DATA = [
+      { name: "1. 8DDOS", cmd: "git clone https://github.com/8XPLOIT/8ddos.git && cd 8ddos && gcc 8ddos.c -o 8ddos && ./8ddos www.victims.com 80" },
+      { name: "2. REDHAWK", cmd: "git clone https://github.com/Tuhinshubhra/RED_HAWK && cd RED_HAWK && php rhawk.php" },
+      { name: "3. Lazymux", cmd: "git clone https://github.com/Gameye98/Lazymux && cd Lazymux && python2 lazymux.py" },
+      { name: "4. Hacktronian", cmd: "git clone https://github.com/thehackingsage/hacktronian.git && cd hacktronian && python2 hacktronian.py" },
+      { name: "5. FSociety", cmd: "git clone https://github.com/Manisso/fsociety && cd fsociety && python2 fsociety.py" },
+      { name: "6. Prank", cmd: "git clone https://github.com/siputra12/prank && cd prank && php wa.php" },
+      { name: "7. Instabot", cmd: "git clone https://github.com/instagrambot/instabot" },
+      { name: "8. BAJINGANv6", cmd: "pip2 install termcolor lolcat && pkg install -y toilet git && git clone https://github.com/DarknessCyberTeam/BAJINGANv6 && cd BAJINGANv6 && sh BAJINGAN.sh" },
+      { name: "9. Weeman", cmd: "git clone https://github.com/evait-security/weeman.git && cd weeman && python2 weeman.py" },
+      { name: "10. Blazy", cmd: "pkg install -y git clang libxml2 && git clone https://github.com/UltimateHackers/Blazy.git && cd Blazy && pip2 install -r requirements.txt && python2 blazy.py" },
+      { name: "11. LiteSPAM", cmd: "git clone https://github.com/4L13199/LITESPAM && cd LITESPAM && chmod +x LITESPAM.sh && ./LITESPAM.sh" },
+      { name: "12. Mr.CAKIL", cmd: "git clone https://github.com/Mrcakil/mrcakil && cd mrcakil && chmod +x tools && ./tools" },
+      { name: "13. ToolX", cmd: "git clone https://github.com/Rajkumrdusad/Tool-X && cd Tool-X && chmod +x install.aex && sh install.aex" },
+      { name: "14. MetaSploit", cmd: "pkg install -y unstable-repo && pkg install -y metasploit" },
+      { name: "15. FBReport", cmd: "pkg install -y figlet git unzip && git clone https://github.com/IlayTamvan/Report && cd Report && unzip Report.zip && python2 Report.py" },
+      { name: "16. GPS Tracking (8gps)", cmd: "git clone https://github.com/8XPLOIT/8gps" },
+      { name: "17. GITtool", cmd: "git clone https://github.com/Ha3MrX/GitTool && cd GitTool && chmod +x gittool.sh && ./gittool.sh" },
+      { name: "18. Dorksploit", cmd: "git clone https://github.com/cipherhexx/dorksploit && cd dorksploit && chmod +x dorksploit && ./dorksploit" },
+      { name: "19. TU4NBADUT", cmd: "pkg install -y git php curl ruby figlet && gem install lolcat && git clone https://github.com/TUANB4DUT/TOOLSINSTALLERv3 && cd TOOLSINSTALLERv3 && chmod +x TUANB4DUT.sh && sh TUANB4DUT.sh" },
+      { name: "20. EagleEye", cmd: "git clone https://github.com/ThoughtfulDev/EagleEye" }
+    ];
+
+    const toolGrid = document.getElementById("toolGrid");
+    const toolSearch = document.getElementById("toolSearch");
+    const toolCount = document.getElementById("toolCount");
+
+    function renderTools(queryText = "") {
+      const normalized = queryText.toLowerCase().trim();
+      const matches = TOOLS_DATA.filter((item) =>
+        item.name.toLowerCase().includes(normalized) ||
+        item.cmd.toLowerCase().includes(normalized)
+      );
+
+      toolCount.textContent = "Menampilkan " + matches.length + " dari " + TOOLS_DATA.length + " tools";
+      toolGrid.innerHTML = "";
+
+      if (matches.length === 0) {
+        const emptyBox = document.createElement("div");
+        emptyBox.className = "empty-box";
+
+        const msg = document.createElement("p");
+        msg.textContent = "Tidak ada tool yang cocok dengan kata kunci \"" + queryText + "\".";
+
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn btn-secondary";
+        resetBtn.textContent = "Reset Pencarian";
+        resetBtn.addEventListener("click", () => {
+          toolSearch.value = "";
+          renderTools("");
+          toolSearch.focus();
+        });
+
+        emptyBox.appendChild(msg);
+        emptyBox.appendChild(resetBtn);
+        toolGrid.appendChild(emptyBox);
+        return;
+      }
+
+      matches.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "tool-item";
+
+        const top = document.createElement("div");
+        top.className = "tool-top";
+
+        const title = document.createElement("h3");
+        title.className = "tool-title";
+        title.textContent = item.name;
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-secondary";
+        copyBtn.textContent = "Salin";
+        copyBtn.setAttribute("aria-label", "Salin perintah " + item.name);
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(item.cmd);
+            copyBtn.textContent = "Tersalin";
+            setTimeout(() => {
+              copyBtn.textContent = "Salin";
+            }, 2000);
+          } catch (err) {
+            copyBtn.textContent = "Gagal";
+            setTimeout(() => {
+              copyBtn.textContent = "Salin";
+            }, 2000);
+          }
+        });
+
+        const code = document.createElement("pre");
+        code.className = "tool-code";
+        code.textContent = item.cmd;
+
+        top.appendChild(title);
+        top.appendChild(copyBtn);
+        card.appendChild(top);
+        card.appendChild(code);
+        toolGrid.appendChild(card);
+      });
+    }
+
+    toolSearch.addEventListener("input", (event) => {
+      renderTools(event.target.value);
+    });
+
+    renderTools();
+  </script>
+</body>
+</html>
