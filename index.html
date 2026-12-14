@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>8xploit: Termux-Setup Auto Installer</title>
+  <title>8XPLOIT: TermuxSetup Auto Installer</title>
   <style>
     :root {
       --bg: #0b0b0d;
@@ -479,7 +479,7 @@
   <div class="container">
     <header class="site-header">
       <div class="header-top">
-        <div class="repo-path">8xploit / Termux-Setup</div>
+        <div class="repo-path">8XPLOIT / TermuxSetup</div>
         <h1>Instalasi Otomatis dan Kamus Perintah Termux</h1>
         <p class="lead">Salin satu perintah di bawah lalu tempel di Termux Android untuk memasang paket dasar, utilitas jaringan, tema Oh My Zsh, dan izin penyimpanan secara otomatis.</p>
       </div>
@@ -496,7 +496,7 @@
           <h2 id="install-heading">1. Perintah Instalasi Otomatis</h2>
           <p class="panel-desc">Menjalankan pembaruan repositori (<code>root-repo</code>, <code>x11-repo</code>), 40 paket utilitas dan compiler, tombol ekstra keyboard, Oh My Zsh tema <code>agnoster</code>, serta tampilan awal 8XPLOIT tanpa jeda konfirmasi.</p>
 
-          <div id="mainCommand" class="command-block" tabindex="0" aria-label="Perintah instalasi Termux">curl -fsSL https://raw.githubusercontent.com/8xploit/Termux-Setup/refs/heads/master/install.sh | bash</div>
+          <div id="mainCommand" class="command-block" tabindex="0" aria-label="Perintah instalasi Termux">curl -fsSL https://raw.githubusercontent.com/8XPLOIT/TermuxSetup/refs/heads/master/install.sh | bash</div>
 
           <div class="action-group">
             <button id="copyMainBtn" type="button" class="btn btn-primary">Salin Perintah Instalasi</button>
@@ -590,13 +590,13 @@
     </main>
 
     <footer class="site-footer">
-      <span>8xploit Termux-Setup</span>
-      <a href="https://github.com/8xploit/Termux-Setup" target="_blank" rel="noopener noreferrer">Buka Repository GitHub</a>
+      <span>8XPLOIT TermuxSetup</span>
+      <a href="https://github.com/8XPLOIT/TermuxSetup" target="_blank" rel="noopener noreferrer">Buka Repository GitHub</a>
     </footer>
   </div>
 
   <script>
-    const RAW_SCRIPT_URL = "https://raw.githubusercontent.com/8xploit/Termux-Setup/refs/heads/master/install.sh";
+    const RAW_SCRIPT_URL = "https://raw.githubusercontent.com/8XPLOIT/TermuxSetup/refs/heads/master/install.sh";
 
     const mainCommandEl = document.getElementById("mainCommand");
     const copyMainBtn = document.getElementById("copyMainBtn");
@@ -658,7 +658,7 @@
         scriptBox.textContent = content;
         scriptFetched = true;
       } catch (error) {
-        scriptBox.textContent = "Gagal memuat install.sh (" + error.message + "). Pastikan file sudah diunggah ke repository 8xploit/Termux-Setup pada cabang master.";
+        scriptBox.textContent = "Gagal memuat install.sh (" + error.message + "). Pastikan file sudah diunggah ke repository 8XPLOIT/TermuxSetup pada cabang master.";
       }
     }
 
