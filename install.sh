@@ -130,4 +130,29 @@ sed -i '/# >>> 8XPLOIT WELCOME >>>/,/# <<< 8XPLOIT WELCOME <<</d' "$ZSHRC_FILE" 
 cat << EOF >> "$ZSHRC_FILE"
 # >>> 8XPLOIT WELCOME >>>
 clear
-cowsay -
+cowsay -f eyes "Welcome, Superuser!" | lolcat
+figlet -f standard "8XPLOIT" | lolcat
+$SYS_INFO_CMD
+date | lolcat
+echo
+# <<< 8XPLOIT WELCOME <<<
+EOF
+
+chsh -s zsh || true
+
+echo "[7/7] Menyiapkan folder kerja, pintasan widget 1-tap, dan izin storage..."
+mkdir -p "$HOME/projects" "$HOME/.shortcuts"
+cat << 'EOF' > "$HOME/.shortcuts/TermuxSetup.sh"
+#!/data/data/com.termux/files/usr/bin/bash
+curl -fsSL https://raw.githubusercontent.com/8XPLOIT/TermuxSetup/refs/heads/master/install.sh | bash
+EOF
+chmod +x "$HOME/.shortcuts/TermuxSetup.sh"
+
+termux-setup-storage || true
+pkg autoclean -y
+
+echo "=========================================="
+echo " SEMUA BERHASIL TERINSTAL OTOMATIS!"
+echo " Ketuk 'Allow' jika muncul izin storage,"
+echo " lalu restart Termux untuk memuat tema."
+echo "=========================================="
