@@ -67,7 +67,6 @@ for pkg_name in "${PACKAGES[@]}"; do
   fi
 done
 
-# Paket opsional tergantung arsitektur & mirror Termux
 pkg install -y python2 >/dev/null 2>&1 || true
 pkg install -y neofetch >/dev/null 2>&1 || pkg install -y fastfetch >/dev/null 2>&1 || true
 
@@ -112,7 +111,6 @@ sed -i 's/^plugins=(git)/plugins=(git zsh-autosuggestions zsh-syntax-highlightin
 echo "[6/7] Mengaktifkan Welcome Screen 8XPLOIT pada Bash dan Zsh..."
 SYS_INFO_CMD="command -v neofetch >/dev/null 2>&1 && neofetch || fastfetch"
 
-# Pasang ke Bash
 BASHRC_FILE="$PREFIX/etc/bash.bashrc"
 sed -i '/# >>> 8XPLOIT WELCOME >>>/,/# <<< 8XPLOIT WELCOME <<</d' "$BASHRC_FILE" 2>/dev/null || true
 cat << EOF >> "$BASHRC_FILE"
@@ -127,35 +125,9 @@ PS1='\[\033[1;91m\]root@8xploit: \[\033[1;92m\]'
 # <<< 8XPLOIT WELCOME <<<
 EOF
 
-# Pasang ke Zsh
 ZSHRC_FILE="$HOME/.zshrc"
 sed -i '/# >>> 8XPLOIT WELCOME >>>/,/# <<< 8XPLOIT WELCOME <<</d' "$ZSHRC_FILE" 2>/dev/null || true
 cat << EOF >> "$ZSHRC_FILE"
 # >>> 8XPLOIT WELCOME >>>
 clear
-cowsay -f eyes "Welcome, Superuser!" | lolcat
-figlet -f standard "8XPLOIT" | lolcat
-$SYS_INFO_CMD
-date | lolcat
-echo
-# <<< 8XPLOIT WELCOME <<<
-EOF
-
-chsh -s zsh || true
-
-echo "[7/7] Menyiapkan folder kerja, pintasan widget 1-tap, dan izin storage..."
-mkdir -p "$HOME/projects" "$HOME/.shortcuts"
-cat << 'EOF' > "$HOME/.shortcuts/TermuxSetup.sh"
-#!/data/data/com.termux/files/usr/bin/bash
-curl -fsSL https://raw.githubusercontent.com/8XPLOIT/TermuxSetup/main/install.sh | bash
-EOF
-chmod +x "$HOME/.shortcuts/TermuxSetup.sh"
-
-termux-setup-storage || true
-pkg autoclean -y
-
-echo "=========================================="
-echo " SEMUA BERHASIL TERINSTAL OTOMATIS!"
-echo " Ketuk 'Allow' jika muncul izin storage,"
-echo " lalu restart Termux untuk memuat tema."
-echo "=========================================="
+cowsay -
