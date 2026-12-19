@@ -1,12 +1,12 @@
 {
   "login_enabled": true,
   "codes": [
-    { "code": "n3m0",  "expired": "31/12/2026" },
-    { "code": "yonkontol",   "expired": "31/12/2026" },
-    { "code": "rojale",   "expired": "31/12/2026" },
-    { "code": "hardi", "expired": "31/12/2026" },
-    { "code": "gilang", "expired": "31/12/2026" },
-    { "code": "afgo", "expired": "31/12/2026" },
-    { "code": "tes123",  "expired": "30/11/2026" }
+    { "code": "n3m0",  "expired": "31/12/2099" },
+    { "code": "yonkontol",   "expired": "25/12/2026" },
+    { "code": "rojale",   "expired": "25/12/2026" },
+    { "code": "hardi", "expired": "25/12/2026" },
+    { "code": "gilang", "expired": "25/12/2026" },
+    { "code": "afgo", "expired": "25/12/2026" },
+    { "code": "aryputra", "expired": "31/01/2027" }
   ]
 }
